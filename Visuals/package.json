@@ -1,0 +1,11 @@
+{
+  "name": "content-creation-visuals",
+  "private": true,
+  "description": "بديل متقدم لتوليد البوسترات بالكود باستخدام Puppeteer (اختياري - السكربت الأساسي بيستخدم Chrome مباشرة)",
+  "scripts": {
+    "shot": "node render_with_puppeteer.js"
+  },
+  "optionalDependencies": {
+    "puppeteer": "^23.0.0"
+  }
+}
