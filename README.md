@@ -114,7 +114,7 @@ python main.py poster --title "عزل الأسطح" --subtitle "خصم 20% هذ�
 ### الخطوة 1 — نزّل المستودع
 
 ```bash
-git clone https://github.com/hfgbmnbvcxz12-a11y/Content-Creation-Infrastructure.git
+git clone https://github.com/elmohandes-insulation/Content-Creation-Infrastructure.git
 cd Content-Creation-Infrastructure
 ```
 
