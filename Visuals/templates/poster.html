@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  {{FONT_FACE}}
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; }
+  body { font-family:'ArabicLocal','Noto Naskh Arabic','Cairo','Tajawal','Tahoma','Arial',sans-serif;
+         background:#0d141b; color:#fff; }
+
+  .bg { position:absolute; inset:0; background-size:cover; background-position:center; }
+  .bg-overlay { position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(13,20,27,.35) 0%, rgba(13,20,27,.70) 42%,
+               rgba(13,20,27,.96) 68%, #0d141b 92%); }
+  .deco { position:absolute; inset:0; overflow:hidden; }
+  .glow { position:absolute; width:1100px; height:1100px; top:-300px; left:-300px;
+    background:radial-gradient(circle, rgba(255,157,46,.32) 0%, rgba(255,157,46,0) 60%); }
+  .grid { position:absolute; inset:0; opacity:.28;
+    background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 80px),
+                     repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 80px);
+    mask-image:linear-gradient(180deg, #000 0%, transparent 60%); }
+
+  .stage { position:relative; z-index:2; width:100%; height:100%;
+           display:flex; flex-direction:column; padding:110px 80px 96px; }
+
+  .top-badge { align-self:flex-start; padding:16px 34px; border-radius:999px;
+    border:2px solid rgba(255,157,46,.55); color:#ff9d2e; font-size:30px; font-weight:700;
+    background:rgba(255,157,46,.10); }
+
+  .spacer-top { flex:1; }
+
+  .title { font-size:132px; font-weight:900; line-height:1.24; letter-spacing:-2px;
+           text-shadow:0 10px 50px rgba(0,0,0,.8); }
+
+  .rule { width:170px; height:9px; border-radius:9px; background:#ff9d2e; margin:44px 0 38px; }
+
+  .subtitle { font-size:56px; font-weight:800; line-height:1.4; color:#fff; }
+
+  .body { margin-top:30px; font-size:38px; line-height:1.65; color:#b3c1d1; max-width:860px; }
+
+  .cta { margin-top:70px; display:flex; align-items:center; justify-content:space-between;
+         padding:40px 48px; border-radius:30px;
+         background:linear-gradient(135deg,#ff9d2e,#ff7a00);
+         box-shadow:0 24px 64px rgba(255,122,0,.36); }
+  .cta .label { color:#12181f; font-size:42px; font-weight:900; }
+  .cta .num { color:#12181f; font-size:50px; font-weight:900; direction:ltr; letter-spacing:1px; }
+</style>
+</head>
+<body>
+  <div class="bg {{HAS_IMAGE}}" style="background-image:url('{{IMAGE}}')"></div>
+  <div class="bg-overlay"></div>
+  <div class="deco"><div class="glow"></div><div class="grid"></div></div>
+
+  <div class="stage">
+    <div class="top-badge">عرض خاص</div>
+    <div class="spacer-top"></div>
+
+    <div class="title">{{TITLE}}</div>
+    <div class="rule"></div>
+    <div class="subtitle">{{SUBTITLE}}</div>
+    <div class="body">{{BODY}}</div>
+
+    <div class="cta">
+      <span class="label">اتصل بينا</span>
+      <span class="num">{{PHONE}}</span>
+    </div>
+  </div>
+</body>
+</html>
