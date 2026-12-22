@@ -1,0 +1,14 @@
+{
+  "_شرح": "ده مثال لملف إعدادات المشروع. main.py بيعمل الملف ده لوحده، بس تقدر تعدّله بإيدك.",
+  "name": "example",
+  "images": ["images/01.png", "images/02.png", "images/03.png"],
+  "voice": "voice.wav",
+  "subtitles": "voice.srt",
+  "size": [1080, 1920],
+  "fps": 30,
+  "scenes": [
+    { "no": 1, "seconds": 4 },
+    { "no": 2, "seconds": 5 },
+    { "no": 3, "seconds": 3 }
+  ]
+}
