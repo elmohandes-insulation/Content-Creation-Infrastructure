@@ -1,0 +1,18 @@
+# ملفات مؤقتة ومشاريع كبيرة ما تترفعش على GitHub
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+models/
+projects/*/
+!projects/example/
+*.mp4
+*.wav
+*.mp3
+*.m4a
+*.png
+*.jpg
+*.jpeg
+*.onnx
+.DS_Store
