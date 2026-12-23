@@ -1,0 +1,50 @@
+<!--#part navlink-->
+      <a href="@@nav_href@@">@@nav_label@@</a>
+<!--#/part navlink-->
+
+<!--#part card-->
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">
+            @@!service_icon@@
+          </span>
+          <h3>@@service_title@@</h3>
+          <p>@@service_text@@</p>
+        </article>
+<!--#/part card-->
+
+<!--#part why-->
+        <div class="why-item">
+          <span class="why-num">@@why_num@@</span>
+          <h3>@@why_title@@</h3>
+          <p>@@why_text@@</p>
+        </div>
+<!--#/part why-->
+
+<!--#part fact-->
+          <li><strong>@@fact_title@@</strong><span>@@fact_sub@@</span></li>
+<!--#/part fact-->
+
+<!--#part shot-->
+        <figure class="shot">
+          <img src="@@shot_src@@" alt="@@shot_alt@@" loading="lazy" onerror="this.closest('figure').classList.add('missing')">
+          <figcaption class="shot-fallback">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-4.5L7 19"/></svg>
+            <span>صورة من شغلنا</span>
+          </figcaption>
+        </figure>
+<!--#/part shot-->
+
+<!--#part phone-->
+        <a class="hero-card-phone@@phone_class@@" href="@@phone_href@@" dir="ltr">@@phone_display@@</a>
+<!--#/part phone-->
+
+<!--#part contact_phone-->
+          <li>
+            <span class="contact-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h3l1.4 3.6-1.9 1.5a11 11 0 0 0 5.3 5.3l1.5-1.9 3.6 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg></span>
+            <a href="@@phone_href@@" dir="ltr">@@phone_display@@</a>
+          </li>
+<!--#/part contact_phone-->
+
+<!--#part footer_phone-->
+      <a href="@@phone_href@@" dir="ltr">@@phone_display@@</a>
+<!--#/part footer_phone-->
