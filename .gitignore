@@ -16,3 +16,9 @@ projects/*/
 *.jpeg
 *.onnx
 .DS_Store
+
+# مواقع العملاء: صور العملاء بتتسجّل، ومجلد المخرجات لأ
+!clients/**/*.jpg
+!clients/**/*.jpeg
+!clients/**/*.png
+dist/
