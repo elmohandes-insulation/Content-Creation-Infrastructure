@@ -1,0 +1,145 @@
+/* ===========================================================
+   إضافات الصفحات الداخلية (من نحن / خدماتنا / أعمالنا / تواصل)
+   بتتضاف في آخر styles.css وقت البناء — نفس المتغيرات والألوان
+   =========================================================== */
+
+/* ---------- رأس الصفحة الداخلية ---------- */
+.page-head{
+  background:linear-gradient(160deg,var(--navy-900),var(--navy-700) 92%);
+  color:#fff;
+  padding-block:38px 34px;
+  position:relative;
+  overflow:hidden;
+}
+.page-head::after{
+  content:"";position:absolute;inset-inline-start:-90px;top:-140px;width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,rgba(228,161,27,.22),rgba(228,161,27,0) 68%);
+}
+.page-head .wrap{position:relative;z-index:1}
+.page-head h1{
+  color:#fff;
+  font-size:clamp(25px,6.4vw,38px);
+  letter-spacing:-.4px;
+}
+.page-head .page-sub{
+  margin-top:10px;max-width:56ch;
+  color:rgba(255,255,255,.78);font-size:15.5px;
+}
+
+/* ---------- تخطيط عمودين ---------- */
+.split{display:grid;gap:26px}
+.prose p{color:#2C4155;font-size:16px;margin-bottom:14px}
+.prose p:last-child{margin-bottom:0}
+.prose h2{color:var(--navy-800);font-size:clamp(21px,5vw,28px);margin-bottom:14px}
+
+/* ---------- الكارت الجانبي ---------- */
+.side-card{
+  background:var(--sand);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px;
+}
+.side-card h3{font-size:16.5px;color:var(--navy-800);margin-bottom:12px}
+.mini-list{list-style:none;margin:0 0 14px;padding:0}
+.mini-list li{
+  display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+  padding:9px 0;border-bottom:1px dashed #DCE4EC;font-size:14.5px;
+}
+.mini-list li:last-child{border-bottom:0}
+.mini-list span{color:var(--muted);font-weight:600;flex:none}
+.mini-list strong{color:var(--navy-800);font-weight:800;text-align:end}
+.side-actions{display:grid;gap:10px;margin-top:6px}
+.side-actions .btn{width:100%;text-align:center;justify-content:center}
+
+/* ---------- مواعيد الشغل ---------- */
+.hours{list-style:none;margin:0;padding:0}
+.hours li{
+  display:flex;justify-content:space-between;gap:10px;
+  padding:8px 0;border-bottom:1px dashed #DCE4EC;font-size:14.5px;
+}
+.hours li:last-child{border-bottom:0}
+.hours span{color:var(--muted);font-weight:600}
+.hours strong{color:var(--navy-800);font-weight:800}
+.hours-card{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+
+/* ---------- نقاط الخدمة ---------- */
+.points{list-style:none;margin:12px 0 0;padding:0}
+.points li{
+  position:relative;padding-inline-start:18px;margin-bottom:6px;
+  font-size:14.5px;color:#3B5265;
+}
+.points li::before{
+  content:"";position:absolute;inset-inline-start:0;top:.72em;
+  width:7px;height:7px;border-radius:50%;background:var(--gold);
+}
+
+/* ---------- شبكة الخدمات ٣ أعمدة ---------- */
+@media (min-width:980px){
+  .cards.cards-3{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ---------- المعرض ---------- */
+.gallery-wide{margin-top:6px}
+.work-note{color:var(--muted);font-size:14.5px;margin-top:22px}
+
+/* ---------- شريط الدعوة (CTA) ---------- */
+.section-tight{padding-block:38px}
+.cta-band{
+  background:linear-gradient(150deg,var(--navy-800),var(--navy-700));
+  color:#fff;border-radius:22px;padding:26px 24px;
+  display:grid;gap:18px;
+  box-shadow:var(--shadow-md);
+}
+.cta-band h2{color:#fff;font-size:clamp(19px,4.6vw,24px)}
+.cta-band p{color:rgba(255,255,255,.76);font-size:15px;margin-top:6px}
+.cta-band-actions{display:flex;flex-wrap:wrap;gap:10px}
+.cta-band-actions .btn{flex:1 1 auto;justify-content:center}
+
+/* ---------- صفحة التواصل ---------- */
+.contact-line{color:rgba(255,255,255,.72);font-size:14.5px;margin-top:16px}
+.contact-line strong{color:#fff}
+.contact-side{display:grid;gap:16px}
+
+.form-card{
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:22px;box-shadow:var(--shadow-md);color:var(--ink);
+}
+.form-card h3{font-size:17px;color:var(--navy-800);margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13.5px;font-weight:700;color:var(--navy-800);margin-bottom:6px}
+.field input,.field textarea{
+  width:100%;font:inherit;font-size:15px;color:var(--ink);
+  background:#FBFCFD;border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+}
+.field input:focus,.field textarea:focus{outline:2px solid var(--gold);border-color:var(--gold);background:#fff}
+.field textarea{resize:vertical;min-height:84px}
+.form-card .btn{width:100%;justify-content:center}
+.form-note{color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.7}
+
+/* ---------- الخريطة ---------- */
+.map-embed{margin-top:18px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+.map-embed iframe{display:block;width:100%;height:280px;border:0}
+
+/* ---------- لينك الصفحة الحالية في القائمة ---------- */
+.nav a.active{color:var(--navy-800);font-weight:800}
+@media (min-width:980px){
+  .nav a.active::after{transform:scaleX(1)}
+}
+
+/* ---------- تابلت/ديسكتوب ---------- */
+@media (min-width:760px){
+  .cta-band{grid-template-columns:1.4fr auto;align-items:center;padding:30px 32px}
+  .cta-band-actions .btn{flex:0 0 auto}
+}
+@media (min-width:980px){
+  .split{grid-template-columns:1.55fr .85fr;gap:40px;align-items:start}
+  .page-head{padding-block:52px 46px}
+  .section-tight{padding-block:48px}
+  .contact-side{align-content:start}
+}
+
+/* الزرار الشفاف على خلفية فاتحة (كارت من نحن) */
+.side-card .btn-ghost{
+  background:#fff;color:var(--navy-800);border-color:#D3DDE7;
+}
+.side-card .btn-ghost:hover{background:#fff;border-color:var(--gold);color:var(--navy-900)}
