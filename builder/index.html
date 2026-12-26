@@ -168,6 +168,10 @@
       <label for="address">العنوان <span class="opt">(اختياري — لو مش عايز العنوان يظهر سيبه فاضي)</span></label>
       <input id="address" type="text" placeholder="الجيزة — شارع الهرم">
     </div>
+    <div class="field">
+      <label for="contactNote">سطر تحت الرقم <span class="opt">(اختياري — مثال: للتواصل مع المهندس أحمد)</span></label>
+      <input id="contactNote" type="text" placeholder="للتواصل مع المهندس أحمد">
+    </div>
     <div class="row two">
       <div class="field">
         <label for="areas">المحافظات اللي بتشتغل فيها <span class="opt">(بينهم فاصلة)</span></label>
@@ -473,6 +477,7 @@
     $("whatsapp").value = "01099858642";
     $("facebook").value = "";
     $("address").value = "";
+    $("contactNote").value = "";
     $("areas").value = "القاهرة، الجيزة";
     $("mapQuery").value = "الجيزة، مصر";
     $("hours").value = "السبت – الخميس | ٩ ص – ٧ م\nالجمعة | بالحجز المسبق";
@@ -514,7 +519,8 @@
         whatsapp: $("whatsapp").value.trim() || (phones[0] || ""),
         facebook: $("facebook").value.trim(),
         email: "",
-        address: $("address").value.trim()
+        address: $("address").value.trim(),
+        note: $("contactNote").value.trim()
       },
       assets: {
         logo: "",
