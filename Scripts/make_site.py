@@ -19,6 +19,8 @@ import shutil
 import sys
 from datetime import date
 
+import site_pages
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 TPL_DIR = os.path.join(HERE, "site_template")
@@ -351,7 +353,7 @@ def prepare_fonts(out_dir, warn):
 
 
 # ---------------------------------------------------------------- البناء
-def build(client_path, out_dir=None):
+def build(client_path, out_dir=None, base_url=""):
     warnings = []
 
     def warn(message):
@@ -394,6 +396,8 @@ def build(client_path, out_dir=None):
 
     seo = client.get("seo") or {}
     site_url = str(seo.get("url") or "").strip()
+    if not site_url and base_url:
+        site_url = base_url.rstrip("/") + "/" + slug + "/"
     if site_url and not site_url.endswith("/"):
         site_url += "/"
 
@@ -484,13 +488,15 @@ def build(client_path, out_dir=None):
 
     # --- اللينكات في القائمة
     nav_links = []
+    labels = client.get("labels") or {}
+    pages_nav = [("index.html", labels.get("home") or "الرئيسية")]
+    pages_nav.append(("about.html", labels.get("about") or "من نحن"))
     if services:
-        nav_links.append(render(parts["navlink"], {"nav_href": "#services", "nav_label": client.get("labels", {}).get("services") or "خدماتنا"}))
+        pages_nav.append(("services.html", labels.get("services") or "خدماتنا"))
     if images["gallery"]:
-        nav_links.append(render(parts["navlink"], {"nav_href": "#work", "nav_label": (client.get("labels") or {}).get("work") or "أعمالنا"}))
-    if why:
-        nav_links.append(render(parts["navlink"], {"nav_href": "#why", "nav_label": (client.get("labels") or {}).get("why") or "ليه إحنا"}))
-    nav_links.append(render(parts["navlink"], {"nav_href": "#contact", "nav_label": (client.get("labels") or {}).get("contact") or "تواصل معانا"}))
+        pages_nav.append(("work.html", labels.get("work") or "أعمالنا"))
+    pages_nav.append(("contact.html", labels.get("contact") or "تواصل معانا"))
+    nav_links = site_pages.nav_html(pages_nav, "index.html")
 
     # --- عنوان الصفحة والوصف
     title = str(seo.get("title") or "").strip()
@@ -578,7 +584,7 @@ def build(client_path, out_dir=None):
         "has_address": bool(address),
         "areas_text": " · ".join(areas),
         "has_areas": bool(areas),
-        "nav_links": "\n".join(nav_links),
+        "nav_links": nav_links,
         "service_cards": "\n".join(service_cards),
         "has_services": bool(service_cards),
         "gallery_items": "\n".join(gallery_items),
@@ -624,26 +630,76 @@ def build(client_path, out_dir=None):
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(page)
 
-    # --- الستايل: نفس ملف القالب + تعريف الخط
+    # --- الستايل: نفس ملف القالب + تعريف الخط + ستايل الصفحات الداخلية
     fontface = prepare_fonts(out_dir, warn)
     styles = read(os.path.join(TPL_DIR, "styles.css")).replace("@@FONTFACE@@", fontface)
+    pages_css_path = os.path.join(TPL_DIR, "pages.css")
+    if os.path.exists(pages_css_path):
+        styles = styles + "\n" + read(pages_css_path)
     with open(os.path.join(out_dir, "styles.css"), "w", encoding="utf-8") as fh:
         fh.write(styles)
 
     shutil.copyfile(os.path.join(TPL_DIR, "script.js"), os.path.join(out_dir, "script.js"))
 
+    # --- الصفحات الداخلية (من نحن / خدماتنا / أعمالنا / تواصل)
+    built_pages = [("index.html", title, meta_description, "1.0")]
+    inner = {
+        "name": name,
+        "tagline": tagline,
+        "description": description,
+        "logo_html": logo_html,
+        "phones": [{"href": tel_href(p, country_code), "display": display_phone(p)} for p in phones],
+        "call_link": call_link,
+        "wa_link": wa_link,
+        "wa_number": wa_href(whatsapp or primary_phone, country_code) if (whatsapp or primary_phone) else "",
+        "facebook": facebook,
+        "email": email,
+        "address": address,
+        "areas": areas,
+        "hours": [h for h in (client.get("hours") or [])
+                  if isinstance(h, dict) and str(h.get("day") or "").strip()],
+        "map_query": str((client.get("map") or {}).get("query") or "").strip() or address,
+        "services": services,
+        "why": why,
+        "gallery": images["gallery"],
+        "about": client.get("about") or {},
+        "cta": cta,
+        "labels": labels,
+        "headings": headings,
+        "footer_note": ctx["footer_note"],
+        "brand_primary": brand["primary"],
+        "theme_css": ctx["theme_css"],
+        "favicon_html": ctx["favicon_html"],
+        "schema_json": ctx["schema_json"],
+        "site_url": site_url,
+        "year": ctx["year"],
+        "phone_display_first": ctx["phone_display_first"],
+        "pages_nav": pages_nav,
+        "icon_svg": icon_svg,
+    }
+    for inner_file, inner_title, inner_desc, inner_html in site_pages.build_all(inner):
+        with open(os.path.join(out_dir, inner_file), "w", encoding="utf-8") as fh:
+            fh.write(inner_html)
+        priority = "0.8" if inner_file in ("services.html", "contact.html") else "0.6"
+        built_pages.append((inner_file, inner_title, inner_desc, priority))
+
     # --- ملفات السيو
     if site_url:
+        urls = []
+        for page_file, _page_title, _page_desc, priority in built_pages:
+            urls.append(
+                "  <url>\n"
+                "    <loc>%s%s</loc>\n"
+                "    <lastmod>%s</lastmod>\n"
+                "    <changefreq>monthly</changefreq>\n"
+                "    <priority>%s</priority>\n"
+                "  </url>\n" % (e(site_url), e(page_file), date.today().isoformat(), priority)
+            )
         sitemap = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            "  <url>\n"
-            "    <loc>%s</loc>\n"
-            "    <lastmod>%s</lastmod>\n"
-            "    <changefreq>monthly</changefreq>\n"
-            "    <priority>1.0</priority>\n"
-            "  </url>\n"
-            "</urlset>\n" % (e(site_url), date.today().isoformat())
+            + "".join(urls)
+            + "</urlset>\n"
         )
         with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as fh:
             fh.write(sitemap)
@@ -672,24 +728,132 @@ def build(client_path, out_dir=None):
         "why": len(why),
         "phones": len(phones),
         "site_url": site_url,
+        "pages": [p[0] for p in built_pages],
     }
 
 
-def main(argv):
-    args = [a for a in argv[1:]]
-    out_dir = None
-    if "--out" in args:
-        index = args.index("--out")
-        if index + 1 >= len(args):
-            raise SystemExit("--out محتاج مسار بعدها، مثال: --out dist/example")
-        out_dir = args[index + 1]
-        del args[index:index + 2]
+def _write_error_page(slug_dir, message):
+    """لو بيانات عميل فيها خطأ: بنكتب صفحة عربية واضحة بدل ما الموقع يختفي."""
+    os.makedirs(slug_dir, exist_ok=True)
+    safe = e(message).replace("\n", "<br>")
+    html_text = """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فيه خطأ في بيانات الموقع</title>
+<style>
+  body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#FFF7E8;color:#0B2338;
+       display:grid;place-items:center;min-height:100vh;padding:24px;line-height:1.9}
+  .box{max-width:560px;background:#fff;border:1px solid #F0DFC0;border-radius:18px;padding:26px}
+  h1{font-size:20px;margin:0 0 10px}
+  p{color:#5C7186;font-size:15px;margin:0 0 14px}
+  pre{background:#FBF6EC;border:1px solid #F0E2C8;border-radius:12px;padding:14px;
+      white-space:pre-wrap;word-break:break-word;font-size:13.5px;color:#7A4B00}
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>الموقع مش اتبنى — فيه خطأ في ملف بيانات العميل</h1>
+    <p>افتح ملف العميل في مجلد <code>clients</code> وصلّح الغلطة دي، والموقع هيتبني لوحده تاني:</p>
+    <pre>%s</pre>
+  </div>
+</body>
+</html>
+""" % safe
+    with open(os.path.join(slug_dir, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(html_text)
 
-    if not args or args[0] in ("-h", "--help"):
+
+def build_everything(out_root, base_url):
+    """يبني كل ملفات العملاء اللي في مجلد clients/ ويطلّع صفحة بداية بكل المواقع."""
+    clients_dir = os.path.join(REPO, "clients")
+    if not os.path.isdir(clients_dir):
+        print("مفيش مجلد clients")
+        return 1
+    files = sorted(f for f in os.listdir(clients_dir) if f.lower().endswith(".json"))
+    os.makedirs(out_root, exist_ok=True)
+
+    built = []
+    failures = []
+    for filename in files:
+        path = os.path.join(clients_dir, filename)
+        slug = re.sub(r"[^A-Za-z0-9_-]+", "-", os.path.splitext(filename)[0]).strip("-") or "site"
+        try:
+            result = build(path, os.path.join(out_root, slug), base_url)
+        except SystemExit as exc:
+            message = str(exc) or "خطأ غير معروف"
+            message = message.replace(os.path.abspath(path), "clients/" + filename)
+            failures.append((slug, message))
+            _write_error_page(os.path.join(out_root, slug), message)
+            continue
+        except Exception as exc:  # noqa: BLE001 - بنكمل باقي العملاء
+            message = "%s: %s" % (type(exc).__name__, exc)
+            failures.append((slug, message))
+            _write_error_page(os.path.join(out_root, slug), message)
+            continue
+        built.append({"slug": slug, "name": result["name"], "url": result["site_url"]})
+        print("تم: %s  →  %s/  (%d صفحات)" % (result["name"], slug, len(result.get("pages") or [])))
+        for warning in result["warnings"]:
+            print("   تنبيه: %s" % warning)
+
+    with open(os.path.join(out_root, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(site_pages.dashboard(built, base_url))
+
+    builder_src = os.path.join(REPO, "builder")
+    builder_out = os.path.join(out_root, "builder")
+    if os.path.isdir(builder_src):
+        if os.path.isdir(builder_out):
+            shutil.rmtree(builder_out)
+        shutil.copytree(builder_src, builder_out)
+
+    with open(os.path.join(out_root, ".nojekyll"), "w", encoding="utf-8") as fh:
+        fh.write("")
+
+    print("")
+    print("عدد المواقع اللي اتبنت: %d" % len(built))
+    if failures:
+        print("فيه %d ملف عميل فيه خطأ:" % len(failures))
+        for slug, message in failures:
+            print("  - %s: %s" % (slug, message.replace("\n", " ")))
+    return 0
+
+
+def main(argv):
+    args = list(argv[1:])
+    out_dir = None
+    base_url = ""
+    all_clients = False
+    positional = []
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--out" and i + 1 < len(args):
+            out_dir = args[i + 1]
+            i += 2
+            continue
+        if arg == "--base-url" and i + 1 < len(args):
+            base_url = args[i + 1].rstrip("/")
+            i += 2
+            continue
+        if arg in ("--all", "-a"):
+            all_clients = True
+            i += 1
+            continue
+        if arg in ("-h", "--help"):
+            print(__doc__.strip())
+            return 0
+        positional.append(arg)
+        i += 1
+
+    if all_clients:
+        return build_everything(out_dir or os.path.join(REPO, "dist"), base_url)
+
+    if not positional:
         print(__doc__.strip())
         return 0
 
-    result = build(args[0], out_dir)
+    result = build(positional[0], out_dir, base_url)
 
     print("تم عمل الموقع: %s" % result["name"])
     print("المجلد: %s" % result["out_dir"])
