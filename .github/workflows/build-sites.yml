@@ -1,0 +1,58 @@
+# اسم العمليه اللي بيظهر في تاب Actions
+name: بناء المواقع ونشرها
+
+# بيشتغل لوحده كل مرة تحفظ أي تعديل في المشروع
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: بناء المواقع
+    runs-on: ubuntu-latest
+    steps:
+      - name: تنزيل ملفات المشروع
+        uses: actions/checkout@v4
+
+      - name: تجهيز بايثون
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: تجهيز صفحة جيت هاب
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: بناء كل مواقع العملاء
+        run: >
+          python3 Scripts/make_site.py --all --out dist
+          --base-url "${{ steps.pages.outputs.base_url }}"
+
+      - name: رفع الملفات الجاهزة
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: نشر الموقع
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: النشر
+        id: deployment
+        uses: actions/deploy-pages@v4
