@@ -104,6 +104,9 @@
       <div class="hero-card">
         <p class="hero-card-label">اتصال مباشر</p>
 @@!hero_phone_items@@
+<!--#if has_contact_note-->
+        <p class="hero-card-person">@@contact_note@@</p>
+<!--#endif-->
 <!--#if has_wa-->
         <a class="hero-card-wa" href="@@wa_link@@" target="_blank" rel="noopener">كلمنا على واتساب</a>
 <!--#endif-->

@@ -96,6 +96,7 @@
 .cta-band-actions .btn{flex:1 1 auto;justify-content:center}
 
 /* ---------- صفحة التواصل ---------- */
+.contact-person{color:rgba(255,255,255,.72);font-size:14.5px;margin:-8px 0 22px}
 .contact-line{color:rgba(255,255,255,.72);font-size:14.5px;margin-top:16px}
 .contact-line strong{color:#fff}
 .contact-side{display:grid;gap:16px}
