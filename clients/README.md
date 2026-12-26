@@ -1,23 +1,21 @@
 # ملفات العملاء
 
-كل عميل = ملف JSON واحد في المجلد ده. اسم الملف هو اسم مجلد الموقع اللي بيطلع.
+كل عميل = **ملف JSON واحد** في المجلد ده. اسم الملف هو نفسه لينك الموقع.
 
 ```
-clients/example.json   →  python3 Scripts/make_site.py clients/example.json   →  dist/example/
-clients/nour.json      →  python3 Scripts/make_site.py clients/nour.json      →  dist/nour/
+clients/nour.json                →  https://…/nour/
+clients/el-mohandes-insulation.json →  https://…/el-mohandes-insulation/
 ```
 
-## الخطوات بالترتيب
+الموقع بيتبني **لوحده** أول ما تحفظ أي تعديل (مفيش أوامر ولا تيرمنال).
+الشرح الكامل بالعربي في [`WEBSITES.md`](../WEBSITES.md).
 
-1. اعمل نسخة من `example.json` وسمّيها باسم العميل، مثال `nour.json`.
-2. افتحها بأي محرر نصوص (Notepad أو VS Code) واملا الخانات.
-3. حطّ صور العميل (اللوجو وصور الشغل) في نفس المجلد `clients/`.
-4. شغّل الأمر:
-   ```
-   python3 Scripts/make_site.py clients/nour.json
-   ```
-5. افتح `dist/nour/index.html` في المتصفح وشوفه.
-6. انشر مجلد `dist/nour/` على GitHub Pages (الخطوات في الـREADME الرئيسي).
+## أسرع طريقة تزوّد عميل
+
+1. افتح البرنامج: `…/builder/` واملا الخانات.
+2. دوس **«اعمل ملف البيانات»** ← **«انسخ البيانات»**.
+3. في جيت هاب: مجلد `clients` ← **Add file** ← **Create new file** ← اسم الملف `اسم-العميل.json` ← الصق ← **Commit changes**.
+4. ارفع صور الشغل بنفس الأسماء اللي كتبتها: **Add file** ← **Upload files** ← **Commit changes**.
 
 ## الخانات
 
@@ -26,7 +24,7 @@ clients/nour.json      →  python3 Scripts/make_site.py clients/nour.json      
 | `business.name` | **إجباري** | اسم الشركة. لو فاضي، السكربت بيقف ويقول لك |
 | `business.short_name` | لا | اسم قصير للسيو |
 | `business.tagline` | لا | جملة قصيرة تحت الاسم في الهيدر |
-| `business.description` | لا | وصف الشركة — بيستخدم في السيو وفي الهيرو |
+| `business.description` | لا | وصف الشركة — بيستخدم في السيو وفي صفحة من نحن |
 | `business.footer_note` | لا | سطر صغير في الفوتر |
 | `brand.primary` | لا | لون الشركة الغامق (كود HEX) |
 | `brand.accent` | لا | لون التمييز (الأزرار والكلمات الملونة) |
@@ -35,21 +33,30 @@ clients/nour.json      →  python3 Scripts/make_site.py clients/nour.json      
 | `contact.whatsapp` | لا | رقم الواتساب. لو فاضي، بياخد أول رقم |
 | `contact.facebook` | لا | لينك صفحة الفيسبوك |
 | `contact.email` | لا | إيميل للتواصل |
-| `contact.address` | لا | العنوان (بيظهر في قسم التواصل وفي بيانات جوجل) |
+| `contact.address` | لا | العنوان (بيظهر في صفحة التواصل وفي بيانات جوجل) |
 | `assets.logo` | لا | اسم ملف اللوجو في نفس المجلد. لو فاضي، بيظهر أول حرف من الاسم |
 | `assets.hero` | لا | صورة كبيرة ورا أول قسم |
 | `assets.og_image` | لا | صورة الشير على واتساب/فيسبوك (1200×630). لو فاضية، بياخد صورة الهيرو |
 | `assets.gallery` | لا | صور الشغل — قائمة أسماء ملفات، أو كائنات فيها `file` و`alt` |
 | `hero.*` | لا | كلام أول قسم: `kicker` (السطر الصغير)، `title`، `highlight` (الكلمة الملونة)، `text`، `note` |
 | `facts` | لا | 3 نقاط قصيرة تحت أزرار الهيرو: `title` و`sub` |
-| `services` | لا | الخدمات: `title`، `text`، `icon` |
+| `about` | لا | صفحة «من نحن»: `title` و`paragraphs` (قائمة فقرات) |
+| `services` | لا | الخدمات: `title`، `text`، `icon`، و`points` (نقط تحت الخدمة في صفحة الخدمات) |
 | `headings` | لا | عناوين الأقسام: `services`، `services_sub`، `work`، `work_sub`، `why`، `why_sub` |
 | `why` | لا | قسم «ليه إحنا»: `title` و`text` (4 نقاط أفضل) |
+| `hours` | لا | مواعيد الشغل في صفحة التواصل: `day` و`time` |
+| `map` | لا | `query` لمكان الخريطة في صفحة التواصل (مثال: `الجيزة، مصر`) |
 | `areas` | لا | المحافظات اللي بتشتغل فيها |
 | `cta` | لا | آخر قسم: `kicker`، `title`، `text`، `button` |
-| `seo.url` | **بعد النشر** | لينك الموقع النهائي. من غيره مفيش `sitemap.xml` ولا لينك أساسي |
+| `labels` | لا | أسماء اللينكات في القائمة: `home`، `about`، `services`، `work`، `contact` |
+| `seo.url` | **بعد النشر** | لينك الموقع النهائي. من غيره مفيش `sitemap.xml` ولا لينك أساسي (البناء التلقائي بيحطه لوحده) |
 | `seo.title` | لا | عنوان الصفحة في تاب المتصفح وفي جوجل |
 | `seo.description` | لا | وصف الصفحة في نتائج جوجل |
+
+## الصفحات اللي بتطلع
+
+`index.html` (الرئيسية) · `about.html` (من نحن) · `services.html` (خدماتنا) ·
+`work.html` (أعمالنا — بس لو فيه صور) · `contact.html` (تواصل معانا)
 
 ## أسماء الأيقونات المتاحة للخدمات
 
@@ -67,3 +74,4 @@ phone · star · camera · code · truck · home · team · spark · cart
 - **مفيش صور من الإنترنت.** المعرض بيعرض بس الصور اللي انت حاططها.
 - التعليقات اللي بتبدأ بـ `//` مسموحة جوه الملف، مش بتأثر على حاجة.
 - خلي بالك من الفاصلة في آخر كل سطر: آخر عنصر في أي قائمة **مايكونش** وراه فاصلة.
+- لو ملف فيه غلط، الموقع بتاعه بيطلع صفحة عربية بتقول الغلط فين — وباقي المواقع بتفضل شغالة.
