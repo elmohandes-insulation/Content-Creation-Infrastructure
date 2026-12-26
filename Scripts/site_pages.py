@@ -162,6 +162,7 @@ def document(v, active, title, description, body):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="WXWII9SyDmNm8Wwom8f-HSnII8UkR3klLA0ZXPiZQ68">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="{theme}">
@@ -580,6 +581,7 @@ def dashboard(clients, base_url, title="مواقع العملاء"):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="WXWII9SyDmNm8Wwom8f-HSnII8UkR3klLA0ZXPiZQ68">
 <title>{title}</title>
 <meta name="robots" content="noindex">
 <style>
