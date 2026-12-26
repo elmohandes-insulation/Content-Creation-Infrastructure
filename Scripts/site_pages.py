@@ -475,6 +475,10 @@ def page_contact(v):
     if v.get("address"):
         address_html = '<p class="contact-line"><strong>العنوان:</strong> %s</p>' % e(v["address"])
 
+    note_html = ""
+    if v.get("contact_note"):
+        note_html = '<p class="contact-person">%s</p>' % e(v["contact_note"])
+
     hours_block = hours_html(v)
     hours_section = ""
     if hours_block:
@@ -487,6 +491,7 @@ def page_contact(v):
         <p class="kicker light">كلمنا في أي وقت</p>
         <h2>قوللنا محتاج إيه</h2>
 {rows}
+{note}
         <div class="hero-actions">{call}{wa}</div>
         {address}
       </div>
@@ -511,6 +516,7 @@ def page_contact(v):
 """.format(
         title=e(title),
         rows=contact_rows(v),
+        note=note_html,
         call=call_button(v, "اتصل بينا"),
         wa=wa_button(v, "كلمنا على واتساب"),
         address=address_html,

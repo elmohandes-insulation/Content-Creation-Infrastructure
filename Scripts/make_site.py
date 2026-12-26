@@ -388,6 +388,7 @@ def build(client_path, out_dir=None, base_url=""):
     facebook = str(contact.get("facebook") or "").strip()
     email = str(contact.get("email") or "").strip()
     address = str(contact.get("address") or "").strip()
+    contact_note = str(contact.get("note") or "").strip()
 
     if not phones and not whatsapp:
         warn("مفيش أي رقم تليفون ولا واتساب — أزرار التواصل مش هتظهر.")
@@ -588,6 +589,8 @@ def build(client_path, out_dir=None, base_url=""):
         "has_email": bool(email),
         "address": address,
         "has_address": bool(address),
+        "contact_note": contact_note,
+        "has_contact_note": bool(contact_note),
         "areas_text": " · ".join(areas),
         "has_areas": bool(areas),
         "nav_links": nav_links,
@@ -661,6 +664,7 @@ def build(client_path, out_dir=None, base_url=""):
         "facebook": facebook,
         "email": email,
         "address": address,
+        "contact_note": contact_note,
         "areas": areas,
         "hours": [h for h in (client.get("hours") or [])
                   if isinstance(h, dict) and str(h.get("day") or "").strip()],
