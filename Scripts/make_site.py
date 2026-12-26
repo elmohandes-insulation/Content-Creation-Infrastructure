@@ -192,6 +192,12 @@ def tel_href(phone, country_code):
     return "+" + d
 
 
+def tel_link(phone, country_code):
+    """لينك الاتصال الكامل اللي بيتحط في href (بيبدأ بـ tel:)."""
+    href = tel_href(phone, country_code)
+    return ("tel:" + href) if href else ""
+
+
 def wa_href(phone, country_code):
     """يحوّل الرقم لصيغة لينك واتساب (أرقام بس، بدون +)."""
     d = digits_only(phone)
@@ -415,13 +421,13 @@ def build(client_path, out_dir=None, base_url=""):
 
     # --- الأزرار والتواصل
     primary_phone = phones[0] if phones else ""
-    call_link = tel_href(primary_phone, country_code) if primary_phone else ""
+    call_link = tel_link(primary_phone, country_code) if primary_phone else ""
     wa_link = "https://wa.me/" + wa_href(whatsapp or primary_phone, country_code) if (whatsapp or primary_phone) else ""
 
     phone_items = []
     for index, phone in enumerate(phones):
         phone_items.append(render(parts["phone"], {
-            "phone_href": tel_href(phone, country_code),
+            "phone_href": tel_link(phone, country_code),
             "phone_display": display_phone(phone),
             "phone_class": "" if index == 0 else " alt",
         }))
@@ -429,7 +435,7 @@ def build(client_path, out_dir=None, base_url=""):
     footer_phone_items = []
     for phone in phones:
         item_ctx = {
-            "phone_href": tel_href(phone, country_code),
+            "phone_href": tel_link(phone, country_code),
             "phone_display": display_phone(phone),
         }
         contact_phone_items.append(render(parts["contact_phone"], item_ctx))
@@ -648,7 +654,7 @@ def build(client_path, out_dir=None, base_url=""):
         "tagline": tagline,
         "description": description,
         "logo_html": logo_html,
-        "phones": [{"href": tel_href(p, country_code), "display": display_phone(p)} for p in phones],
+        "phones": [{"href": tel_link(p, country_code), "display": display_phone(p)} for p in phones],
         "call_link": call_link,
         "wa_link": wa_link,
         "wa_number": wa_href(whatsapp or primary_phone, country_code) if (whatsapp or primary_phone) else "",
