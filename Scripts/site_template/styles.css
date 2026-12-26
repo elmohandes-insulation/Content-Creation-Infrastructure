@@ -168,6 +168,7 @@ p{margin:0}
   background:#1FA855;color:#fff;border-radius:13px;font-weight:800;font-size:15.5px;
 }
 .hero-card-wa:hover{background:#1B9349}
+.header-call span,.footer-links a,.contact-list a,.hero-card-phone,.hero-card-person{unicode-bidi:isolate}
 .hero-card-person{margin:8px 0 0;font-size:14px;font-weight:700;color:rgba(255,255,255,.84);line-height:1.6}
 .hero-card-note{margin-top:14px;font-size:13.5px;color:rgba(255,255,255,.6);line-height:1.7}
 
