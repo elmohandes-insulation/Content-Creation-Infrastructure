@@ -18,7 +18,8 @@
     "whatsapp": "01024496237",
     "facebook": "https://www.facebook.com/share/1GnaAY6HE9/",
     "email": "",
-    "address": "القاهره الشرابيه"
+    "address": "القاهره الشرابيه",
+    "note": "للتواصل مع المهندس أحمد"
   },
   "assets": {
     "logo": "",
@@ -26,12 +27,44 @@
     "og_image": "",
     "gallery": [
       {
-        "file": "work-1.jpg",
-        "alt": "عزل سطح"
+        "file": "al-hamd/work-1.jpg",
+        "alt": "عزل مائي لسطح كبير"
       },
       {
-        "file": "work-2.jpg",
-        "alt": "عزل حمام"
+        "file": "al-hamd/work-2.jpg",
+        "alt": "عزل خزان مياه"
+      },
+      {
+        "file": "al-hamd/work-3.jpg",
+        "alt": "عزل خزان — طبقة العزل"
+      },
+      {
+        "file": "al-hamd/work-4.jpg",
+        "alt": "عزل خزان — التفاصيل"
+      },
+      {
+        "file": "al-hamd/work-5.jpg",
+        "alt": "اختبار مياه بعد العزل"
+      },
+      {
+        "file": "al-hamd/work-6.jpg",
+        "alt": "عزل خزان مياه"
+      },
+      {
+        "file": "al-hamd/work-7.jpg",
+        "alt": "عزل خزان خرساني"
+      },
+      {
+        "file": "al-hamd/work-8.jpg",
+        "alt": "عزل سطح بالممبرين"
+      },
+      {
+        "file": "al-hamd/work-9.jpg",
+        "alt": "تنفيذ عزل خزان"
+      },
+      {
+        "file": "al-hamd/work-10.jpg",
+        "alt": "عزل أسطح كبيرة"
       }
     ]
   },
