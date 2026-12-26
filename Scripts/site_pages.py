@@ -60,7 +60,7 @@ def header_html(v, active):
             'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
             '<path d="M6.6 3.5h3l1.4 3.6-1.9 1.5a11 11 0 0 0 5.3 5.3l1.5-1.9 3.6 1.4v3a2 2 0 0 1-2.2 2'
             'A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>'
-            "<span>%s</span></a>" % (e(v["call_link"]), e(v.get("phone_display_first") or ""))
+            '<span dir="ltr">%s</span></a>' % (e(v["call_link"]), e(v.get("phone_display_first") or ""))
         )
     return """
 <header class="site-header" id="top">
