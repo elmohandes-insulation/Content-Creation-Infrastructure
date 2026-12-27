@@ -168,10 +168,6 @@
       <label for="address">العنوان <span class="opt">(اختياري — لو مش عايز العنوان يظهر سيبه فاضي)</span></label>
       <input id="address" type="text" placeholder="الجيزة — شارع الهرم">
     </div>
-    <div class="field">
-      <label for="contactNote">سطر تحت الرقم <span class="opt">(اختياري — مثال: للتواصل مع المهندس أحمد)</span></label>
-      <input id="contactNote" type="text" placeholder="للتواصل مع المهندس أحمد">
-    </div>
     <div class="row two">
       <div class="field">
         <label for="areas">المحافظات اللي بتشتغل فيها <span class="opt">(بينهم فاصلة)</span></label>
@@ -278,6 +274,44 @@
     </p>
     <p class="hint">
       لو الموقع مش ظهر بعد دقيقة: افتح تاب <span class="en">Actions</span> (الخطوات) وشوف آخر عملية — لو فيها علامة حمراء، افتح لينك الموقع نفسه وهتلاقي صفحة بتقول الغلطة فين بالعربي.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">١٠</span> نزّل الموقع كملف ZIP (للاستضافة عند العميل)</h2>
+    <p class="hint" style="margin-top:-6px">
+      ده بيعمل ملف مضغوط فيه الموقع كامل (الصفحات + الستايل + الصور) جاهز يترفع على
+      <span class="en">Cloudflare Pages</span> من غير جيت هاب خالص — العميل مش هيشوف أي حاجة تخصك.
+      لازم يكون الموقع اتنشر على جيت هاب الأول (خطوة ٩) عشان البرنامج يجيب منه الملفات.
+    </p>
+    <div class="field">
+      <label for="zipSlug">اسم الموقع اللي اتنشر <span class="opt">(نفس اسم ملف البيانات)</span></label>
+      <input id="zipSlug" type="text" dir="ltr" placeholder="nour">
+    </div>
+    <div class="field">
+      <label for="zipLink">لينك الموقع <span class="opt">(اختياري — لو الموقع على مستودع تاني)</span></label>
+      <input id="zipLink" type="text" dir="ltr" placeholder="https://username.github.io/repo/nour/">
+    </div>
+    <div class="actions">
+      <button class="btn btn-main" type="button" id="zipBtn">نزّل الموقع كملف ZIP</button>
+      <button class="btn btn-soft" type="button" id="zipUseSlug">استخدم اسم الملف اللي فوق</button>
+    </div>
+    <p class="hint" id="zipStatus"></p>
+    <div class="warn" id="zipWarn"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">١١</span> ترفع الموقع على Cloudflare Pages (مجاني)</h2>
+    <ol class="steps">
+      <li>نزّل ملف <code>ZIP</code> من الخطوة اللي فوق، وفك الضغط على التليفون (أي تطبيق ملفات بيفك الضغط).</li>
+      <li>افتح <span class="en">dash.cloudflare.com</span> واعمل حساب مجاني (إيميل وباسورد بس).</li>
+      <li>من القايمة: <span class="en">Workers &amp; Pages</span> ← <span class="en">Create</span> ← <span class="en">Pages</span> ← <span class="en">Upload assets</span>.</li>
+      <li>اكتب اسم للمشروع، وبعدها اختار الفولدر اللي فكيته (أو اسحب الفولدر) ← <span class="en">Deploy</span>.</li>
+      <li>هيطلعلك لينك زي <code>your-site.pages.dev</code> — ده لينك موقع العميل، ويقدر يربط عليه دومين باسمه بعدين.</li>
+    </ol>
+    <p class="hint">
+      مجاني بالكامل ومفيش حد أدنى للاستخدام. لو العميل عايز يغيّر صور بعد كده، إنت اللي تعيد الرفع
+      (الفولدر كله مرة واحدة) وتقولّه إن الرفع بقى نسخة جديدة.
     </p>
   </div>
 
@@ -477,7 +511,6 @@
     $("whatsapp").value = "01099858642";
     $("facebook").value = "";
     $("address").value = "";
-    $("contactNote").value = "";
     $("areas").value = "القاهرة، الجيزة";
     $("mapQuery").value = "الجيزة، مصر";
     $("hours").value = "السبت – الخميس | ٩ ص – ٧ م\nالجمعة | بالحجز المسبق";
@@ -519,8 +552,7 @@
         whatsapp: $("whatsapp").value.trim() || (phones[0] || ""),
         facebook: $("facebook").value.trim(),
         email: "",
-        address: $("address").value.trim(),
-        note: $("contactNote").value.trim()
+        address: $("address").value.trim()
       },
       assets: {
         logo: "",
@@ -631,6 +663,262 @@
     document.body.removeChild(a);
     toast("الملف اتنزل");
   });
+
+
+  /* ---------- ZIP: تنزيل الموقع كملف مضغوط ---------- */
+  var CRC_TABLE = (function () {
+    var table = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function utf8(text) { return new TextEncoder().encode(text); }
+
+  function makeZip(entries) {
+    var chunks = [];
+    var central = [];
+    var offset = 0;
+    var now = new Date();
+    var dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (Math.floor(now.getSeconds() / 2))) & 0xFFFF;
+    var dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+    entries.forEach(function (entry) {
+      var nameBytes = utf8(entry.name);
+      var data = entry.data;
+      var crc = crc32(data);
+
+      var local = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      chunks.push(local, data);
+
+      var cd = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      central.push(cd);
+
+      offset += local.length + data.length;
+    });
+
+    var centralSize = central.reduce(function (sum, c) { return sum + c.length; }, 0);
+    var end = new Uint8Array(22);
+    var ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob(chunks.concat(central, [end]), { type: "application/zip" });
+  }
+
+  function normalizePath(value) {
+    return String(value || "").trim()
+      .replace(/^https?:\/\/[^/]+\//i, "")
+      .replace(/^\.\//, "")
+      .replace(/^\//, "");
+  }
+
+  function siteBase(slug, link) {
+    var raw = String(link || "").trim();
+    if (raw) {
+      if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+      return raw.replace(/\/?$/, "/");
+    }
+    slug = String(slug || "").trim().replace(/[^A-Za-z0-9_-]+/g, "-");
+    if (!slug) return "";
+    return new URL("../" + slug + "/", window.location.href).href;
+  }
+
+  function collectRefs(html) {
+    var found = [];
+    try {
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      Array.prototype.forEach.call(
+        doc.querySelectorAll("link[href], script[src], img[src], source[src]"),
+        function (el) {
+          var v = el.getAttribute("href") || el.getAttribute("src");
+          if (!v) return;
+          if (/^(https?:|data:|mailto:|tel:|#)/i.test(v)) return;
+          found.push(normalizePath(v));
+        }
+      );
+    } catch (err) {}
+    return found;
+  }
+
+  async function fetchText(url) {
+    var res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    return await res.text();
+  }
+
+  async function fetchBytes(url) {
+    var res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    return new Uint8Array(await res.arrayBuffer());
+  }
+
+  async function buildSiteZip(slug, link, onStatus) {
+    onStatus = onStatus || function () {};
+    var base = siteBase(slug, link);
+    if (!base) throw new Error("اكتب اسم الموقع الأول");
+    onStatus("بجيب صفحات الموقع…");
+    var index = await fetchText(base + "index.html");
+    var entries = [{ name: "index.html", data: utf8(index) }];
+    var wanted = ["styles.css", "script.js"];
+    collectRefs(index).forEach(function (p) { wanted.push(p); });
+
+    var inner = ["about.html", "services.html", "work.html", "contact.html"];
+    for (var i = 0; i < inner.length; i++) {
+      try {
+        var html = await fetchText(base + inner[i]);
+        entries.push({ name: inner[i], data: utf8(html) });
+        collectRefs(html).forEach(function (p) { wanted.push(p); });
+      } catch (err) {}
+    }
+
+    var extras = ["sitemap.xml", "robots.txt"];
+    for (var e = 0; e < extras.length; e++) {
+      try { entries.push({ name: extras[e], data: utf8(await fetchText(base + extras[e])) }); } catch (err) {}
+    }
+
+    var seen = {};
+    var queue = wanted.slice();
+    while (queue.length) {
+      var path = normalizePath(queue.shift());
+      if (!path || seen[path]) continue;
+      seen[path] = true;
+      onStatus("بجيب " + path + "…");
+      var bytes;
+      try { bytes = await fetchBytes(base + path); } catch (err) { continue; }
+      entries.push({ name: path, data: bytes });
+      if (/\.css$/i.test(path)) {
+        var css = new TextDecoder("utf-8").decode(bytes);
+        var match, re = /url\(\s*['"]?([^'")]+)['"]?\s*\)/g;
+        while ((match = re.exec(css))) {
+          var ref = normalizePath(match[1]);
+          if (ref && !/^(data:|https?:)/i.test(ref) && !seen[ref]) queue.push(ref);
+        }
+      }
+    }
+
+    onStatus("بعمل الملف المضغوط…");
+    return { blob: makeZip(entries), count: entries.length };
+  }
+
+  function downloadBlob(blob, filename) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  $("zipUseSlug").addEventListener("click", function () {
+    $("zipSlug").value = $("slug").value.trim();
+    toast("اتكتب اسم الملف");
+  });
+
+  $("zipBtn").addEventListener("click", async function () {
+    var slug = $("zipSlug").value.trim() || $("slug").value.trim();
+    var status = $("zipStatus");
+    var warn = $("zipWarn");
+    var btn = $("zipBtn");
+    warn.className = "warn";
+    warn.innerHTML = "";
+    if (!slug && !$("zipLink").value.trim()) {
+      warn.className = "warn show";
+      warn.textContent = "• اكتب اسم الموقع اللي اتنشر على جيت هاب (نفس اسم ملف البيانات).";
+      return;
+    }
+    btn.disabled = true;
+    status.textContent = "بجيب ملفات الموقع…";
+    try {
+      var result = await buildSiteZip(slug, $("zipLink").value, function (msg) { status.textContent = msg; });
+      var name = String(slug || "site").replace(/[^A-Za-z0-9_-]+/g, "-") + ".zip";
+      downloadBlob(result.blob, name);
+      status.textContent = "تم — الملف فيه " + result.count + " ملف. فك الضغط وارفعه على Cloudflare Pages.";
+      toast("الـ ZIP اتنزل");
+    } catch (err) {
+      warn.className = "warn show";
+      var line1 = document.createElement("div");
+      line1.textContent = "• مش لاقي الموقع على اللينك ده. اتأكد إنك حفظت ملف البيانات على جيت هاب واستنيت البناء يخلص (تاب Actions).";
+      var line2 = document.createElement("div");
+      line2.textContent = "• لو الموقع على مستودع تاني، حطّ لينكه في خانة «لينك الموقع».";
+      warn.appendChild(line1);
+      warn.appendChild(line2);
+      status.textContent = "التفاصيل: " + (err && err.message ? err.message : err);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  /* اختبار داخلي: .../builder/?ziptest=1&slug=nour */
+  if (/[?&]ziptest=1/.test(window.location.search)) {
+    var zipParams = new URLSearchParams(window.location.search);
+    buildSiteZip(zipParams.get("slug") || "el-mohandes-insulation", zipParams.get("link") || "", function () {})
+      .then(function (res) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var dump = document.createElement("div");
+          dump.id = "zipdump";
+          dump.style.display = "none";
+          dump.textContent = String(reader.result).split(",")[1] || "";
+          document.body.appendChild(dump);
+        };
+        reader.readAsDataURL(res.blob);
+      })
+      .catch(function (err) {
+        var dump = document.createElement("div");
+        dump.id = "zipdump";
+        dump.textContent = "ERR:" + (err && err.message ? err.message : err);
+        document.body.appendChild(dump);
+      });
+  }
 
   var toastTimer;
   function toast(message) {
