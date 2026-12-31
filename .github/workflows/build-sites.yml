@@ -40,6 +40,10 @@ jobs:
           python3 Scripts/make_site.py --all --out dist
           --base-url "${{ steps.pages.outputs.base_url }}"
 
+      - name: إضافة صفحات التحويل
+        run: |
+          if [ -d redirects ]; then cp -r redirects/. dist/; fi
+
       - name: رفع الملفات الجاهزة
         uses: actions/upload-pages-artifact@v3
         with:
